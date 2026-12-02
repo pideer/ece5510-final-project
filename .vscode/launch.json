@@ -1,0 +1,17 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run Info",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${command:cmake.launchTargetPath}",
+            "args": [
+                "info",
+            ],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CMake: Build hashbench",
+            "console": "integratedTerminal"
+        }
+    ]
+}

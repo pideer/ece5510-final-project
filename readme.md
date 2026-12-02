@@ -39,4 +39,3 @@ you will need a windows machine with a NVIDIA GPU
 
 
 ## task list
-1. 

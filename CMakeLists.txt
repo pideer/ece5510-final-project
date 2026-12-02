@@ -4,17 +4,21 @@ project ("hashbench" LANGUAGES CXX CUDA)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CUDA_STANDARD 23)
+set(CMAKE_CUDA_STANDARD 20)
 set(CMAKE_CUDA_STANDARD_REQUIRED ON)
 set(CMAKE_CUDA_ARCHITECTURES native)
+
+set(PROBE_STATS OFF CACHE BOOL "enable probe counter.")
 
 # Add source to this project's executable.
 add_executable (hashbench
   src/main.cpp
-  src/locks/Lock.hpp  
-  src/locks/BaseHashSet.hpp
   src/runner.cpp
-  src/runner.hpp  
+  src/runner.hpp
+  src/common/deviceInfo.hpp
+  src/common/deviceInfo.cpp
+  src/common/gpuInfo.cuh
+  src/common/gpuInfo.cu
 )
 
 target_include_directories(hashbench PRIVATE src)
