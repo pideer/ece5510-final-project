@@ -1,5 +1,6 @@
 {
     "cSpell.words": [
-        "cuda"
+        "cuda",
+        "stdexcept"
     ]
 }

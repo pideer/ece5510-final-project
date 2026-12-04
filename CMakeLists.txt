@@ -10,18 +10,23 @@ set(CMAKE_CUDA_ARCHITECTURES native)
 
 set(PROBE_STATS OFF CACHE BOOL "enable probe counter.")
 
+find_package(CUDAToolkit REQUIRED)
+find_package(Threads REQUIRED)
+
 # Add source to this project's executable.
 add_executable (hashbench
   src/main.cpp
   src/runner.cpp
-  src/runner.hpp
-  src/common/deviceInfo.hpp
+  src/Config.cpp
   src/common/deviceInfo.cpp
-  src/common/gpuInfo.cuh
   src/common/gpuInfo.cu
+  src/locks/CpuLockFree.cpp
+  src/locks/CpuRef.cpp
+  src/tests/ThroughputTest.cpp
 )
 
-target_include_directories(hashbench PRIVATE src)
+target_include_directories(hashbench PRIVATE src src/include)
+target_link_libraries(hashbench PRIVATE CUDA::cudart Threads::Threads)
 target_compile_options(hashbench PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-lineinfo> )
 
 # TODO: Add tests and install targets if needed.

@@ -7,7 +7,22 @@
             "request": "launch",
             "program": "${command:cmake.launchTargetPath}",
             "args": [
-                "info",
+                "--info",
+            ],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CMake: Build hashbench",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Run CpuLockFree Throughput",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${command:cmake.launchTargetPath}",
+            "args": [
+                "--table",
+                "cpu_lockfree",
+                "--test",
+                "throughput"
             ],
             "cwd": "${workspaceFolder}",
             "preLaunchTask": "CMake: Build hashbench",
