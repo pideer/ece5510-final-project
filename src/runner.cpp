@@ -1,6 +1,7 @@
 #include "runner.hpp"
 #include "locks/CpuLockFree.hpp"
 #include "locks/CpuRef.hpp"
+#include "locks/GpuSlabLock.cuh"
 #include "tests/BaseTest.hpp"
 #include "tests/ThroughputTest.hpp"
 #include <iostream>
@@ -20,6 +21,8 @@ std::unique_ptr<HashTable> make_table(const Config &cfg) {
     case TableType::CpuLockFree:
         return std::make_unique<class CpuLockFree>(cfg.capacity,
                                                    cfg.cpu_threads);
+    case TableType::GpuSlabLock:
+        return std::make_unique<class GpuSlabLock>(cfg.capacity);
     default:
         throw std::invalid_argument(std::string("table not implemented yet: ") +
                                     to_string(cfg.table));

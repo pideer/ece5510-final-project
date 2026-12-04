@@ -19,4 +19,5 @@ class ThroughputTest : public BaseTest {
 
     BatchOp *d_ops_ = nullptr;
     uint32_t *d_results_ = nullptr;
+    size_t max_buf_elems_ = 0;
 };

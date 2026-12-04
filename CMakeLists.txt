@@ -23,10 +23,14 @@ add_executable (hashbench
   src/locks/CpuLockFree.cpp
   src/locks/CpuRef.cpp
   src/tests/ThroughputTest.cpp
+  src/locks/GpuSlabLock.cu
 )
 
 target_include_directories(hashbench PRIVATE src src/include)
 target_link_libraries(hashbench PRIVATE CUDA::cudart Threads::Threads)
-target_compile_options(hashbench PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-lineinfo> )
+target_compile_options(hashbench PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-lineinfo> 
+$<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler=/Zc:preprocessor>
+        $<$<COMPILE_LANGUAGE:CXX>:/Zc:preprocessor>
+)
 
 # TODO: Add tests and install targets if needed.

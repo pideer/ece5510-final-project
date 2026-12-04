@@ -22,7 +22,32 @@
                 "--table",
                 "cpu_lockfree",
                 "--test",
-                "throughput"
+                "throughput",
+                "--threads",
+                "12",
+                "--ops",
+                "5000",
+                "--load",
+                "0.3"
+            ],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CMake: Build hashbench",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Run GpuSlabLock Throughput",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${command:cmake.launchTargetPath}",
+            "args": [
+                "--table",
+                "gpu_slablock",
+                "--test",
+                "throughput",
+                "--ops",
+                "5000",
+                "--load",
+                "0.3"
             ],
             "cwd": "${workspaceFolder}",
             "preLaunchTask": "CMake: Build hashbench",

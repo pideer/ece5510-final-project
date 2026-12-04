@@ -4,18 +4,13 @@
 #include <stdexcept>
 
 namespace {
-// void tolower(const std::string &s) {
-//     std::transform(s.begin(), s.end(), s.begin(), ::tolower);
-// }
-
 TableType parse_table(const std::string &s) {
     constexpr std::pair<std::string_view, TableType> map[] = {
         {"cpu_ref", TableType::CpuRef},
         {"cpu_lockfree", TableType::CpuLockFree},
-        {"cpu_chainedlocked", TableType::GpuSlabLock},
+        {"gpu_slablock", TableType::GpuSlabLock},
         // add new types here
     };
-    // tolower(s);
     for (const auto &[name, value] : map)
         if (name == s) return value;
     throw std::invalid_argument(std::string("unknown ") + s);
@@ -26,7 +21,6 @@ TestType parse_test(const std::string &s) {
         {"throughput", TestType::Throughput},
         // add new types here
     };
-    // tolower(s);
     for (const auto &[name, value] : map)
         if (name == s) return value;
     throw std::invalid_argument(std::string("unknown ") + s);
