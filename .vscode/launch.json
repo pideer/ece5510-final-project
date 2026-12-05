@@ -25,10 +25,10 @@
                 "throughput",
                 "--threads",
                 "12",
-                "--ops",
-                "5000",
-                "--load",
-                "0.3"
+                // "--ops",
+                // "5000",
+                // "--load",
+                // "0.3"
             ],
             "cwd": "${workspaceFolder}",
             "preLaunchTask": "CMake: Build hashbench",
@@ -44,10 +44,10 @@
                 "gpu_slablock",
                 "--test",
                 "throughput",
-                "--ops",
-                "5000",
-                "--load",
-                "0.3"
+                // "--ops",
+                // "5000",
+                // "--load",
+                // "0.3"
             ],
             "cwd": "${workspaceFolder}",
             "preLaunchTask": "CMake: Build hashbench",
