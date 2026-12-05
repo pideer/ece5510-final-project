@@ -9,10 +9,11 @@ you will need a windows machine with a NVIDIA GPU
 ## file organization
 - `/src` will have cpp files
 - `/test` will have test results and input files for run.py
+- `/locks` has each lock type
 - `run.py` is the entrypoint for bulk and automated testing. `/src/main.cpp` is the program's actual entrypoint
 
 # run
-- build with `cmake -S . -B build` and then `cmake --build build --config Release`
+- use the template in [launch.json](.vscode/launch.json) to create a launch shortcut with specified args. refer to [config.cpp](src/config.cpp) to know flags and it's header file.
 - run experiments with `run.py`
 
 
@@ -39,3 +40,14 @@ you will need a windows machine with a NVIDIA GPU
 
 
 ## task list
+- [x] Throughput Test
+- [ ] Contention Test
+- [x] Cpu Lock Free
+- [x] Cpu Reference
+- [ ] Gpu Open Address
+- [x] Gpu Slab Chained Spin Lock
+- [ ] Gpu Slab Chained Lock Free
+- [ ] Gpu Cuckoo Bucketed Spin Lock
+- [ ] Gpu Cuckoo Bucketed Lock Free
+- [ ] Gpu BGHT
+- [ ] Gpu cuCollections
