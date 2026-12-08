@@ -16,5 +16,5 @@ class CpuLockFree : public HashTable {
     int num_threads_;
     std::vector<std::atomic<uint64_t>> table_;
 
-    uint64_t op_single(const BatchOp &op, uint64_t &retries);
+    uint64_t op_single(const BatchOp &op, uint64_t &retries, uint64_t &probes);
 };

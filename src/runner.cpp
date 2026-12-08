@@ -1,8 +1,12 @@
 #include "runner.hpp"
 #include "locks/CpuLockFree.hpp"
 #include "locks/CpuRef.hpp"
+#include "locks/GpuBght.cuh"
+#include "locks/GpuCuCollect.cuh"
 #include "locks/GpuSlabLock.cuh"
 #include "tests/BaseTest.hpp"
+// #include "tests/ContentionTest.hpp"
+#include "tests/CorrectnessTest.hpp"
 #include "tests/ThroughputTest.hpp"
 #include <iostream>
 
@@ -23,6 +27,11 @@ std::unique_ptr<HashTable> make_table(const Config &cfg) {
                                                    cfg.cpu_threads);
     case TableType::GpuSlabLock:
         return std::make_unique<class GpuSlabLock>(cfg.capacity);
+    case TableType::GpuBght:
+        return std::make_unique<class GpuBght>(cfg.capacity);
+    case TableType::GpuCuCollect:
+        return std::make_unique<class GpuCuCollect>(cfg.capacity,
+                                                    cfg.loadFactor);
     default:
         throw std::invalid_argument(std::string("table not implemented yet: ") +
                                     to_string(cfg.table));
@@ -35,11 +44,12 @@ std::unique_ptr<HashTable> make_table(const Config &cfg) {
 // 3. add one `case` here and the include above
 std::unique_ptr<BaseTest> make_test(const Config &cfg) {
     switch (cfg.test) {
+    case TestType::Correctness:
+        return std::make_unique<CorrectnessTest>();
     case TestType::Throughput:
         return std::make_unique<ThroughputTest>();
-    // case TestKind::Contention:    return std::make_unique<ContentionTest>();
-    // case TestKind::WarpCoopScale: return
-    // std::make_unique<WarpCoopScaleTest>();
+    // case TestKind::Contention:
+    //     return std::make_unique<ContentionTest>();
     default:
         throw std::invalid_argument(std::string("test not implemented yet: ") +
                                     to_string(cfg.test));

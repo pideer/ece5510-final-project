@@ -36,9 +36,12 @@ void CpuLockFree::clear() {
 
 void CpuLockFree::execute(const BatchOp *ops, uint32_t *results, size_t count,
                           Metrics &metrics) {
+    if (count == 0) return;
+
     std::vector<std::thread> workers;
     workers.reserve(num_threads_);
     std::vector<uint64_t> retries(num_threads_, 0);
+    std::vector<uint64_t> probes(num_threads_, 0);
     size_t chunk = (count + num_threads_ - 1) / num_threads_;
 
     for (int t = 0; t < num_threads_; t++) {
@@ -47,11 +50,12 @@ void CpuLockFree::execute(const BatchOp *ops, uint32_t *results, size_t count,
         if (start >= end) break; // dont spawn idle threads
 
         workers.emplace_back([&, t, start, end]() {
-            uint64_t thread_retries = 0;
-            for (size_t i = start; i < end; i++)
-                results[i] =
-                    static_cast<uint32_t>(op_single(ops[i], thread_retries));
-            retries[t] = thread_retries;
+            uint64_t r = 0, p = 0;
+            for (size_t i = start; i < end; ++i) {
+                results[i] = static_cast<uint32_t>(op_single(ops[i], r, p));
+            }
+            retries[t] = r;
+            probes[t] = p;
         });
     }
 
@@ -59,12 +63,20 @@ void CpuLockFree::execute(const BatchOp *ops, uint32_t *results, size_t count,
         w.join();
     for (uint64_t r : retries)
         metrics.total_retries += r;
+
+    uint64_t sum_probes = 0;
+    for (uint64_t p : probes)
+        sum_probes += p;
+    metrics.avg_probes =
+        static_cast<double>(sum_probes) / static_cast<double>(count);
 }
 
-uint64_t CpuLockFree::op_single(const BatchOp &op, uint64_t &retries) {
+uint64_t CpuLockFree::op_single(const BatchOp &op, uint64_t &retries,
+                                uint64_t &probes) {
     size_t idx = hash_key(op.key, capacity_);
 
     for (size_t probe = 0; probe < capacity_; probe++) {
+        probes++;
         size_t slot = (idx + probe) % capacity_;
         uint64_t curr = table_[slot].load(std::memory_order_acquire);
         uint32_t key = unpack_key(curr);
@@ -88,7 +100,7 @@ uint64_t CpuLockFree::op_single(const BatchOp &op, uint64_t &retries) {
             if (key == EMPTY_KEY) return NOT_FOUND_VAL;
             // lookup doesnt belong to this thread
             break;
-        case DELETE:
+        case Delete:
             if (key == EMPTY_KEY) return 0;
             if (key != op.key) continue;
 
@@ -102,4 +114,5 @@ uint64_t CpuLockFree::op_single(const BatchOp &op, uint64_t &retries) {
             break;
         }
     }
+    return (op.type == OpsType::LOOKUP) ? NOT_FOUND_VAL : 0;
 }

@@ -2,5 +2,6 @@
     "cSpell.words": [
         "cuda",
         "stdexcept"
-    ]
+    ],
+    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools"
 }

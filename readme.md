@@ -51,3 +51,16 @@ you will need a windows machine with a NVIDIA GPU
 - [ ] Gpu Cuckoo Bucketed Lock Free
 - [ ] Gpu BGHT
 - [ ] Gpu cuCollections
+
+# edits
+change cuco so it builds with msvc
+[out\build\x64-debug\_deps\cuco-src\include\cuco\detail\utility\cuda.cuh](out\build\x64-debug\_deps\cuco-src\include\cuco\detail\utility\cuda.cuh)
+```cpp
+#if defined(_MSC_VER)
+#define CUCO_KERNEL __global__
+#else
+#define CUCO_KERNEL __attribute__((visibility("hidden"))) __global__
+#endif
+```
+
+and replace `#define CUCO_KERNEL __attribute__((visibility("hidden"))) __global__` with above

@@ -9,6 +9,9 @@ TableType parse_table(const std::string &s) {
         {"cpu_ref", TableType::CpuRef},
         {"cpu_lockfree", TableType::CpuLockFree},
         {"gpu_slablock", TableType::GpuSlabLock},
+        {"gpu_slablockfree", TableType::GpuSlabLockFree},
+        {"gpu_bght", TableType::GpuBght},
+        {"gpu_cucollect", TableType::GpuCuCollect},
         // add new types here
     };
     for (const auto &[name, value] : map)
@@ -19,6 +22,8 @@ TableType parse_table(const std::string &s) {
 TestType parse_test(const std::string &s) {
     constexpr std::pair<std::string_view, TestType> map[] = {
         {"throughput", TestType::Throughput},
+        {"correctness", TestType::Correctness},
+        {"contention", TestType::Contention},
         // add new types here
     };
     for (const auto &[name, value] : map)

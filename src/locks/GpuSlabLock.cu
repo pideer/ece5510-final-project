@@ -79,9 +79,9 @@ __global__ void slab_batch_kernel(DeviceSlabTable tbl, const BatchOp *ops,
         warp_lock_bucket(tbl.bucket_locks, bucket, lane, tbl.retries);
 
         uint32_t curr_slab = tbl.bucket_heads[bucket];
-        uint32_t out_res = (op.type == OpType::LOOKUP) ? NOT_FOUND_VAL : 0u;
+        uint32_t out_res = (op.type == OpsType::LOOKUP) ? NOT_FOUND_VAL : 0u;
 
-        if (op.type == OpType::LOOKUP) {
+        if (op.type == OpsType::LOOKUP) {
             while (curr_slab != NULL_SLAB) {
                 uint64_t word = tbl.slabs[curr_slab * SLAB_WORDS + lane];
                 uint32_t k = unpack_key(word);
@@ -99,7 +99,7 @@ __global__ void slab_batch_kernel(DeviceSlabTable tbl, const BatchOp *ops,
                 curr_slab = __shfl_sync(
                     0xFFFFFFFFu, static_cast<uint32_t>(word & 0xFFFFFFFFu), 31);
             }
-        } else if (op.type == OpType::DELETE) {
+        } else if (op.type == OpsType::Delete) {
             while (curr_slab != NULL_SLAB) {
                 uint64_t word = tbl.slabs[curr_slab * SLAB_WORDS + lane];
                 uint32_t k = unpack_key(word);
@@ -117,7 +117,7 @@ __global__ void slab_batch_kernel(DeviceSlabTable tbl, const BatchOp *ops,
                 curr_slab = __shfl_sync(
                     0xFFFFFFFFu, static_cast<uint32_t>(word & 0xFFFFFFFFu), 31);
             }
-        } else if (op.type == OpType::INSERT) {
+        } else if (op.type == OpsType::INSERT) {
             uint32_t first_empty_slab = NULL_SLAB;
             int first_empty_lane = -1;
             bool updated_existing = false;

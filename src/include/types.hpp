@@ -2,10 +2,10 @@
 #include <cstddef>
 #include <cstdint>
 
-enum OpType { INSERT, LOOKUP, DELETE };
+enum OpsType { INSERT, LOOKUP, Delete };
 
 struct BatchOp {
-    OpType type;
+    OpsType type;
     uint32_t key;
     uint32_t value = 1;
 };
