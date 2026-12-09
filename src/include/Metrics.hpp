@@ -13,11 +13,13 @@ struct Metrics {
 
     std::string to_csv_row(const Config &cfg) const {
         std::ostringstream oss;
-        oss << cfg.table_str << "," << cfg.test_str << "," << cfg.cpu_threads
-            << "," << cfg.capacity << "," << cfg.numOps << "," << cfg.loadFactor
-            << "," << kernel_ms << "," << total_ms << "," << throughput_mops
-            << "," << total_retries << "," << avg_probes << ","
-            << (verified ? "PASS" : "FAIL");
+        oss << cfg.table_str << "," << cfg.test_str << "," << ","
+            << cfg.capacity << "," << cfg.numOps << "," << cfg.loadFactor << ","
+            << cfg.lookupPercent << "," << cfg.insertPercent << ","
+            << cfg.deletePercent << "," << cfg.hotKeys << ","
+            << cfg.hotOpPercent << "," << cfg.cpu_threads << "," << kernel_ms
+            << "," << total_ms << "," << throughput_mops << "," << total_retries
+            << "," << avg_probes << "," << (verified ? "PASS" : "FAIL");
         return oss.str();
     }
 };
