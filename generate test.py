@@ -4,11 +4,10 @@ import json
 from pathlib import Path
 
 TABLES = [
-    "cpu_lockfree",
-    "gpu_slablock",
-    "gpu_slablockfree",
+    #"cpu_lockfree",
+    #"gpu_slablock",
     "gpu_cuckoo",
-    "gpu_bght"
+    #"gpu_bght"
 ]
 
 CAPACITIES = [16384, 262144, 1048576]

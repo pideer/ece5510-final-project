@@ -230,6 +230,7 @@ GpuSlabLock::GpuSlabLock(size_t capacity) : pimpl_(std::make_unique<Impl>()) {
                           pimpl_->dev.num_buckets * sizeof(int)));
     CUDA_CHECK(cudaMalloc(&pimpl_->dev.pool_bump, sizeof(uint32_t)));
     CUDA_CHECK(cudaMalloc(&pimpl_->dev.retries, sizeof(size_t)));
+    CUDA_CHECK(cudaMalloc(&pimpl_->dev.probes, sizeof(size_t)));
 
     CUDA_CHECK(cudaEventCreate(&pimpl_->start_evt));
     CUDA_CHECK(cudaEventCreate(&pimpl_->stop_evt));
@@ -243,6 +244,7 @@ GpuSlabLock::~GpuSlabLock() {
         cudaFree(pimpl_->dev.bucket_locks);
         cudaFree(pimpl_->dev.pool_bump);
         cudaFree(pimpl_->dev.retries);
+        cudaFree(pimpl_->dev.probes);
         cudaEventDestroy(pimpl_->start_evt);
         cudaEventDestroy(pimpl_->stop_evt);
     }
@@ -255,6 +257,7 @@ void GpuSlabLock::clear() {
                           pimpl_->dev.num_buckets * sizeof(int)));
     CUDA_CHECK(cudaMemset(pimpl_->dev.pool_bump, 0, sizeof(uint32_t)));
     CUDA_CHECK(cudaMemset(pimpl_->dev.retries, 0, sizeof(size_t)));
+    CUDA_CHECK(cudaMemset(pimpl_->dev.probes, 0, sizeof(size_t)));
 }
 
 void GpuSlabLock::execute(const BatchOp *d_ops, uint32_t *d_results,
@@ -262,6 +265,7 @@ void GpuSlabLock::execute(const BatchOp *d_ops, uint32_t *d_results,
     if (count == 0) return;
 
     CUDA_CHECK(cudaMemset(pimpl_->dev.retries, 0, sizeof(size_t)));
+    CUDA_CHECK(cudaMemset(pimpl_->dev.probes, 0, sizeof(size_t)));
 
     const int threads_per_block = 256; // 8 warps per block
     const int warps_needed = static_cast<int>(count);

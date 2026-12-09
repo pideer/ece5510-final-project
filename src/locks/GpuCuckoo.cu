@@ -76,9 +76,7 @@ __device__ bool lock(int *l, int lane, size_t *retries) {
                 break;
             }
         }
-#ifdef COLLECT_STATS
         if (spins) atomicAdd(retries, static_cast<size_t>(spins));
-#endif
         if (ok) __threadfence();
     }
     return __shfl_sync(FULL, ok, 0) != 0;
@@ -97,9 +95,7 @@ struct Scan {
 
 __device__ Scan scan(const DeviceTable &t, int tbl, uint32_t b, uint32_t key,
                      int lane) {
-#ifdef COLLECT_STATS
     if (lane == 0) atomicAdd(t.probes, 1ULL);
-#endif
     const bool in = lane < static_cast<int>(BUCKET_SIZE);
     Scan s;
     s.kv = in ? ld(t.buckets[tbl] + size_t(b) * BUCKET_SIZE + lane)
