@@ -9,6 +9,7 @@
 #include <random>
 
 void CorrectnessTest::setup(const Config &cfg) {
+
     std::mt19937 gen(84);
     size_t n_keys = std::max<size_t>(
         16, std::min<size_t>(cfg.numOps / 4, cfg.capacity / 2));

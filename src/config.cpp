@@ -12,6 +12,7 @@ TableType parse_table(const std::string &s) {
         {"gpu_slablockfree", TableType::GpuSlabLockFree},
         {"gpu_bght", TableType::GpuBght},
         {"gpu_cucollect", TableType::GpuCuCollect},
+        {"gpu_cuckoo", TableType::GpuCuckoo},
         // add new types here
     };
     for (const auto &[name, value] : map)
@@ -64,6 +65,10 @@ Config parse_args(int argc, char **argv) {
             c.loadFactor = std::stod(next());
         else if (flag == "--threads" && i + 1 < argc)
             c.cpu_threads = std::stoi(next());
+        else if (flag == "--hotop" && i + 1 < argc)
+            c.hotOpPercent = std::stoi(next());
+        else if (flag == "--hotkey" && i + 1 < argc)
+            c.hotKeys = std::stoi(next());
         else
             throw std::invalid_argument("unknown flag: " + flag);
     }

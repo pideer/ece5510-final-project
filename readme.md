@@ -49,18 +49,18 @@ you will need a windows machine with a NVIDIA GPU
 - [ ] Gpu Slab Chained Lock Free
 - [ ] Gpu Cuckoo Bucketed Spin Lock
 - [ ] Gpu Cuckoo Bucketed Lock Free
-- [ ] Gpu BGHT
-- [ ] Gpu cuCollections
+- [x] Gpu BGHT
+- [x] Gpu cuCollections
 
-# edits
-change cuco so it builds with msvc
-[out\build\x64-debug\_deps\cuco-src\include\cuco\detail\utility\cuda.cuh](out\build\x64-debug\_deps\cuco-src\include\cuco\detail\utility\cuda.cuh)
-```cpp
-#if defined(_MSC_VER)
-#define CUCO_KERNEL __global__
-#else
-#define CUCO_KERNEL __attribute__((visibility("hidden"))) __global__
-#endif
-```
-
-and replace `#define CUCO_KERNEL __attribute__((visibility("hidden"))) __global__` with above
+## deliverables
+The project is due on December 9, 2026 (last class day). Project deliverables include:
+- A presentation, on December 11–12, 2026. The schedule will be announced.
+- A project report with at most 5 pages of content, including text, figures, tables, and references. We recommend the IEEE or ACM formatting templates. The report must describe:
+  - The aims and objectives of the project, the problem addressed, and an overview of the solution approach.
+  - Past and related efforts on the problem.
+  - A detailed description of the solution approach, and the language and system on which it was implemented. Discuss the concurrency and synchronization techniques used, and justify their use.
+  - Any properties of the solution, such as correctness, linearizability, or progress guarantees, typically established through analysis.
+  - The experimental study, comparing the solution against baseline and competing solutions. Specify the experiments conducted, why they were chosen, and what the results imply.
+  - Conclusions and recommendations for future work.
+- Source code and executables, with a README file that explains how to build and run the
+project, its command-line parameters, and its expected output.

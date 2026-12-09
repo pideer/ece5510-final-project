@@ -3,9 +3,9 @@ set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 project ("hashbench" LANGUAGES CXX CUDA)
 
-set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CUDA_STANDARD 20)
+set(CMAKE_CUDA_STANDARD 17)
 set(CMAKE_CUDA_STANDARD_REQUIRED ON)
 set(CMAKE_CUDA_ARCHITECTURES native)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
@@ -88,8 +88,10 @@ add_executable (hashbench
   src/locks/CpuRef.cpp
   src/locks/GpuSlabLock.cu
   src/locks/GpuCuCollect.cu
+  src/locks/GpuCuckoo.cu
   src/tests/CorrectnessTest.cpp
   src/tests/ThroughputTest.cpp
+  src/tests/ContentionTest.cpp
 )
 
 set_target_properties(hashbench PROPERTIES

@@ -9,7 +9,8 @@ enum TableType {
     GpuSlabLock,
     GpuSlabLockFree,
     GpuBght,
-    GpuCuCollect
+    GpuCuCollect,
+    GpuCuckoo
 };
 enum TestType { Correctness, Throughput, Contention };
 
@@ -22,11 +23,14 @@ struct Config {
     size_t capacity = 1000;
     size_t numOps = 1000;
 
-    double loadFactor = 0.0;
+    double loadFactor = 0.1;
     // Op mix, percentages must sum to 100
     int lookupPercent = 90;
     int insertPercent = 9;
     int deletePercent = 1;
+    // Contention test key distribution
+    uint32_t hotKeys = 16;
+    int hotOpPercent = 90;
 
     int cpu_threads = 8;
     int device_id = 0;

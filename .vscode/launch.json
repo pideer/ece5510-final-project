@@ -56,7 +56,28 @@
             "console": "integratedTerminal"
         },
         {
-            "name": "Run GpuSlabLock Correctness",
+            "name": "Run CpuLockFree Contention",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${command:cmake.launchTargetPath}",
+            "args": [
+                "--table",
+                "cpu_lockfree",
+                "--test",
+                "contention",
+                "--threads",
+                "12",
+                // "--ops",
+                // "5000",
+                // "--load",
+                // "0.3"
+            ],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CMake: Build hashbench",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Run GpuSlabLock Contention",
             "type": "cppvsdbg",
             "request": "launch",
             "program": "${command:cmake.launchTargetPath}",
@@ -64,7 +85,7 @@
                 "--table",
                 "gpu_slablock",
                 "--test",
-                "correctness",
+                "contention",
                 // "--ops",
                 // "5000",
                 // "--load",
@@ -138,7 +159,7 @@
             "program": "${command:cmake.launchTargetPath}",
             "args": [
                 "--table",
-                "gpu_bght",
+                "gpu_cucollect",
                 "--test",
                 "correctness",
                 // "--ops",
@@ -151,13 +172,51 @@
             "console": "integratedTerminal"
         },
         {
-            "name": "Run Gpu BGHT Throughput",
+            "name": "Run Gpu cuCollect Throughput",
             "type": "cppvsdbg",
             "request": "launch",
             "program": "${command:cmake.launchTargetPath}",
             "args": [
                 "--table",
-                "gpu_bght",
+                "gpu_cucollect",
+                "--test",
+                "throughput",
+                // "--ops",
+                // "5000",
+                // "--load",
+                // "0.3"
+            ],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CMake: Build hashbench",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Run Gpu Cuckoo Correctness",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${command:cmake.launchTargetPath}",
+            "args": [
+                "--table",
+                "gpu_cuckoo",
+                "--test",
+                "correctness",
+                // "--ops",
+                // "5000",
+                // "--load",
+                // "0.3"
+            ],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CMake: Build hashbench",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Run Gpu Cuckoo Throughput",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${command:cmake.launchTargetPath}",
+            "args": [
+                "--table",
+                "gpu_cuckoo",
                 "--test",
                 "throughput",
                 // "--ops",

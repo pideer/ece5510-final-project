@@ -50,12 +50,19 @@ __device__ __forceinline__ void warp_unlock_bucket(int *bucket_locks,
     }
 }
 
+__device__ __forceinline__ void record_slab_probe(size_t *d_probes, int lane) {
+    if (lane == 0 && d_probes != nullptr) {
+        atomicAdd(d_probes, 1ULL);
+    }
+}
+
 struct DeviceSlabTable {
     uint64_t *slabs;        // [max_slabs * 32]
     uint32_t *bucket_heads; // [num_buckets] -> head slab index
     int *bucket_locks;      // [num_buckets] -> 0 = unlocked, 1 = locked
     uint32_t *pool_bump;    // Atomic bump allocator for new slabs
     size_t *retries;
+    size_t *probes;
     uint32_t num_buckets;
     uint32_t max_slabs;
 };
@@ -83,6 +90,7 @@ __global__ void slab_batch_kernel(DeviceSlabTable tbl, const BatchOp *ops,
 
         if (op.type == OpsType::LOOKUP) {
             while (curr_slab != NULL_SLAB) {
+                record_slab_probe(tbl.probes, lane);
                 uint64_t word = tbl.slabs[curr_slab * SLAB_WORDS + lane];
                 uint32_t k = unpack_key(word);
 
@@ -100,6 +108,7 @@ __global__ void slab_batch_kernel(DeviceSlabTable tbl, const BatchOp *ops,
                     0xFFFFFFFFu, static_cast<uint32_t>(word & 0xFFFFFFFFu), 31);
             }
         } else if (op.type == OpsType::Delete) {
+            record_slab_probe(tbl.probes, lane);
             while (curr_slab != NULL_SLAB) {
                 uint64_t word = tbl.slabs[curr_slab * SLAB_WORDS + lane];
                 uint32_t k = unpack_key(word);
@@ -123,6 +132,7 @@ __global__ void slab_batch_kernel(DeviceSlabTable tbl, const BatchOp *ops,
             bool updated_existing = false;
 
             while (curr_slab != NULL_SLAB) {
+                record_slab_probe(tbl.probes, lane);
                 uint64_t word = tbl.slabs[curr_slab * SLAB_WORDS + lane];
                 uint32_t k = unpack_key(word);
 
@@ -219,7 +229,7 @@ GpuSlabLock::GpuSlabLock(size_t capacity) : pimpl_(std::make_unique<Impl>()) {
     CUDA_CHECK(cudaMalloc(&pimpl_->dev.bucket_locks,
                           pimpl_->dev.num_buckets * sizeof(int)));
     CUDA_CHECK(cudaMalloc(&pimpl_->dev.pool_bump, sizeof(uint32_t)));
-    CUDA_CHECK(cudaMalloc(&pimpl_->dev.retries, sizeof(unsigned long long)));
+    CUDA_CHECK(cudaMalloc(&pimpl_->dev.retries, sizeof(size_t)));
 
     CUDA_CHECK(cudaEventCreate(&pimpl_->start_evt));
     CUDA_CHECK(cudaEventCreate(&pimpl_->stop_evt));
@@ -244,14 +254,14 @@ void GpuSlabLock::clear() {
     CUDA_CHECK(cudaMemset(pimpl_->dev.bucket_locks, 0,
                           pimpl_->dev.num_buckets * sizeof(int)));
     CUDA_CHECK(cudaMemset(pimpl_->dev.pool_bump, 0, sizeof(uint32_t)));
-    CUDA_CHECK(cudaMemset(pimpl_->dev.retries, 0, sizeof(unsigned long long)));
+    CUDA_CHECK(cudaMemset(pimpl_->dev.retries, 0, sizeof(size_t)));
 }
 
 void GpuSlabLock::execute(const BatchOp *d_ops, uint32_t *d_results,
                           size_t count, Metrics &metrics) {
     if (count == 0) return;
 
-    CUDA_CHECK(cudaMemset(pimpl_->dev.retries, 0, sizeof(unsigned long long)));
+    CUDA_CHECK(cudaMemset(pimpl_->dev.retries, 0, sizeof(size_t)));
 
     const int threads_per_block = 256; // 8 warps per block
     const int warps_needed = static_cast<int>(count);
@@ -269,8 +279,13 @@ void GpuSlabLock::execute(const BatchOp *d_ops, uint32_t *d_results,
     CUDA_CHECK(cudaEventElapsedTime(&ms, pimpl_->start_evt, pimpl_->stop_evt));
     metrics.kernel_ms = static_cast<double>(ms);
 
-    unsigned long long host_retries = 0;
-    CUDA_CHECK(cudaMemcpy(&host_retries, pimpl_->dev.retries,
-                          sizeof(unsigned long long), cudaMemcpyDeviceToHost));
+    size_t host_retries = 0;
+    CUDA_CHECK(cudaMemcpy(&host_retries, pimpl_->dev.retries, sizeof(size_t),
+                          cudaMemcpyDeviceToHost));
     metrics.total_retries = host_retries;
+    size_t host_probes = 0;
+    CUDA_CHECK(cudaMemcpy(&host_probes, pimpl_->dev.probes, sizeof(size_t),
+                          cudaMemcpyDeviceToHost));
+    metrics.avg_probes =
+        static_cast<double>(host_probes) / static_cast<double>(count);
 }
